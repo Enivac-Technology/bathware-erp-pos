@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "127382698336",
+    "project_id": "bathware-erp-pos",
+    "storage_bucket": "bathware-erp-pos.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:127382698336:android:4cd0b436a989ad67c78605",
+        "android_client_info": {
+          "package_name": "com.example.bathware_shop_erp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyALxMauAnIghig1lJd4xKji8IYTVZLFDLc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

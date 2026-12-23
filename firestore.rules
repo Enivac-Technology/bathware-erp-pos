@@ -1,0 +1,42 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Preserve the existing collections for established staff cloud accounts.
+    // Device identities must not inherit access to the legacy shared data.
+    match /users/{userId} {
+      allow read, write: if request.auth != null
+        && request.auth.token.firebase.sign_in_provider != 'anonymous';
+    }
+    match /erp_data/{docId} {
+      allow read, write: if request.auth != null
+        && request.auth.token.firebase.sign_in_provider != 'anonymous';
+    }
+    // Each installation owns its namespace. Local staff permissions are enforced
+    // locally; no public/global ERP collection is opened for anonymous access.
+    match /offline_devices/{deviceUid}/tables/{table}/records/{recordId} {
+      allow read, write: if request.auth != null && request.auth.uid == deviceUid;
+    }
+    // Remote cloud print queue shared between the upstairs Owner PC and the
+    // downstairs Cashier printer PC (authenticated via Firebase device identity).
+    match /print_queue/{jobId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasAll([
+          'bill_id', 'bill_number', 'status', 'created_by', 'created_at', 'bill_payload'
+        ])
+        && request.resource.data.status == 'pending'
+        && request.resource.data.bill_id is string
+        && request.resource.data.bill_number is string
+        && request.resource.data.created_by is string
+        && request.resource.data.bill_payload is string;
+      allow update: if request.auth != null
+        && request.resource.data.status in ['pending', 'printing', 'printed', 'failed'];
+      allow delete: if request.auth != null;
+    }
+    // Live multi-terminal shop sync shared between upstairs Owner and
+    // downstairs Cashier PCs (authenticated via Firebase device identity).
+    match /shop_sync/{shopId}/records/{docId} {
+      allow read, write: if request.auth != null;
+    }
+  }
+}

@@ -1,0 +1,72 @@
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.build/
+.buildlog/
+.history
+.svn/
+.swiftpm/
+migrate_working_dir/
+
+# IntelliJ related
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# The .vscode folder contains launch configuration and tasks you configure in
+# VS Code which you may wish to be included in version control, so this line
+# is commented out by default.
+#.vscode/
+
+# Flutter/Dart/Pub related
+**/doc/api/
+**/ios/Flutter/.last_build_id
+.dart_tool/
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+/build/
+/coverage/
+
+# Symbolication related
+app.*.symbols
+
+# Obfuscation related
+app.*.map.json
+
+# Android Studio will place build artifacts here
+/android/app/debug
+/android/app/profile
+/android/app/release
+
+# Widget Preview related
+.widget_preview/
+
+# Firebase CLI local hosting cache
+/.firebase/
+
+# Android & Gradle build caches
+/android/build/
+
+# Compiled distribution installers & archives (source lives in /installer & /mobile_viewer)
+/Final_Distribution_Pack/StarGlobalCeramic_ERP_Windows_Live/
+/Final_Distribution_Pack/*.exe
+/Final_Distribution_Pack/*.zip
+/*.zip
+
+# Local SQLite database runtime files
+*.db
+*.db-wal
+*.db-shm
+
+# Local ERP data backups, stock sheets, sample bills, and Firebase CLI logs
+bathware_erp_local.json
+bathware_erp_local.json.bak
+opening_stock_*.csv
+Test_Bill_*.pdf
+firebase-debug.log
