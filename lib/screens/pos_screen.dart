@@ -2434,9 +2434,7 @@ class _PosScreenState extends State<PosScreen> {
                       controller: qtyCtrl,
                       onSubmitted: submit,
                       decoration: InputDecoration(
-                        labelText: widget.store.isReducedStockCashier
-                            ? 'Quantity (pieces)'
-                            : boxMode
+                        labelText: boxMode
                             ? 'Pieces to bill (1 - $remaining)'
                             : 'Quantity (1 - $remaining)',
                         errorText: errorText,

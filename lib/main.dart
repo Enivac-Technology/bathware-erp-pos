@@ -65,7 +65,7 @@ class BathwareErpApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Star Global Ceramic — ERP & POS',
+      title: 'Enivac Bathware — ERP & POS',
       debugShowCheckedModeBanner: false,
       theme: BrandTheme.lightTheme,
       home: ListenableBuilder(
@@ -477,7 +477,7 @@ class _MainErpShellState extends State<MainErpShell> {
                     children: [
                       const Flexible(
                         child: Text(
-                          'STAR GLOBAL',
+                          'ENIVAC',
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: 15.5,
@@ -490,7 +490,7 @@ class _MainErpShellState extends State<MainErpShell> {
                       if (isWide) ...[
                         const SizedBox(width: 6),
                         const Text(
-                          'CERAMIC',
+                          'BATHWARE ERP',
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
@@ -587,14 +587,6 @@ class _MainErpShellState extends State<MainErpShell> {
                   ),
                 ),
               ),
-              if (isCashier &&
-                  store.allowsDemoLogin &&
-                  !store.isReducedStockCashier)
-                IconButton(
-                  tooltip: 'Switch to low stock cashier',
-                  icon: const Icon(Icons.switch_account),
-                  onPressed: store.switchToLowStockCashier,
-                ),
               // Live Admin Return Approval Code Pop-up Button (Admin ONLY!)
               if (!isCashier && store.pendingApprovals.isNotEmpty)
                 Padding(

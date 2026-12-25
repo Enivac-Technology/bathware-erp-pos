@@ -30,12 +30,12 @@ class InvoiceLetterheadConfig {
   static const sinhalaCollectionNotice =
       'ඔබ මිලදී ගන්නා භාණ්ඩ දින 20 ක් තුළ රැගෙන යන්න. පසුව කරන පැමිණිලි බාරගනු නොලැබේ.';
   static const defaults = InvoiceLetterhead(
-    companyName: 'STAR GLOBAL CERAMIC',
+    companyName: 'ENIVAC BATHWARE & CERAMICS',
     tagline: 'Luxury Ceramics · Sanitaryware · Tiles & Bathware',
-    address: 'No. 124, Main Street, Colombo',
+    address: 'No. 124, Showroom Avenue, Colombo',
     phone: '011-2345678 / 077-1234567',
-    email: 'sales@starglobalceramic.com',
-    footerNote: 'Thank you for choosing Star Global Ceramic! Goods sold are subject to standard warranty terms.',
+    email: 'sales@enivac-demo.com',
+    footerNote: 'Thank you for choosing Enivac Bathware & Ceramics! Goods sold are subject to standard warranty terms.',
     billConditions: sinhalaConditions,
     returnNotice: sinhalaCollectionNotice,
   );

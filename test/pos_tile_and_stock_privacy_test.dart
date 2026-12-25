@@ -11,7 +11,7 @@ void main() {
   });
 
   testWidgets(
-    'PosScreen displays tile size & shade and obeys hideStockFromCashier for normal Cashier while preserving reduced-stock demo 7788',
+    'PosScreen displays tile size & shade and obeys hideStockFromCashier for Cashier',
     (tester) async {
       tester.view.physicalSize = const Size(1600, 1100);
       tester.view.devicePixelRatio = 1;
@@ -40,7 +40,6 @@ void main() {
       store.isAuthenticated = true;
       store.currentRole = UserRole.cashier;
       store.currentUserName = 'Cashier Counter';
-      store.isReducedStockCashier = false;
       InvoiceLetterheadConfig.hideStockFromCashier = false;
 
       await tester.pumpWidget(
@@ -66,13 +65,6 @@ void main() {
       expect(find.text('Size: 60x60 cm • SH-A'), findsOneWidget);
       expect(find.text('Stock: 20'), findsNothing);
       expect(find.text('In Stock'), findsOneWidget);
-
-      // 3. Demo Low-Stock Cashier (7788) keeps its reduced display (ceil(20/2) = 10)
-      store.loginToLowStockCashier();
-      await tester.pumpAndSettle();
-
-      expect(find.text('Size: 60x60 cm • SH-A'), findsOneWidget);
-      expect(find.text('Stock: 10'), findsOneWidget);
     },
   );
 }

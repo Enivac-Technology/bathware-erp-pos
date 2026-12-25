@@ -746,25 +746,6 @@ class _BillsScreenState extends State<BillsScreen> {
                   spacing: 8,
                   runSpacing: 8,
                   children: [
-                    if (!widget.store.isTaxDemo)
-                      OutlinedButton.icon(
-                        icon: Icon(
-                          widget.store.isBillShownInDemoDashboard(bill)
-                              ? Icons.visibility_outlined
-                              : Icons.visibility_off_outlined,
-                          size: 16,
-                        ),
-                        label: Text(
-                          widget.store.isBillShownInDemoDashboard(bill)
-                              ? 'Shown in demo'
-                              : 'Hidden from demo',
-                        ),
-                        onPressed: () =>
-                            widget.store.setBillShownInDemoDashboard(
-                              bill,
-                              !widget.store.isBillShownInDemoDashboard(bill),
-                            ),
-                      ),
                     if (hasCreditDue)
                       ErpButton(
                         variant: ErpButtonVariant.primary,
@@ -1253,8 +1234,9 @@ class _BillsScreenState extends State<BillsScreen> {
     final dateStr =
         '${dt.year}-${dt.month.toString().padLeft(2, '0')}-${dt.day.toString().padLeft(2, '0')} '
         '${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
+    final shopTitle = InvoiceLetterheadConfig.companyName;
     final buf = StringBuffer()
-      ..writeln('*STAR GLOBAL CERAMIC — INVOICE*')
+      ..writeln('*$shopTitle — INVOICE*')
       ..writeln('Invoice: ${bill.invoiceNo}')
       ..writeln('Date: $dateStr')
       ..writeln('Cashier: ${bill.cashierDisplayName}')
@@ -1282,7 +1264,7 @@ class _BillsScreenState extends State<BillsScreen> {
     if (bill.creditBalance > 0) {
       buf.writeln('Balance Due: Rs. ${bill.creditBalance.toStringAsFixed(0)}');
     }
-    buf.writeln('Thank you for shopping with Star Global Ceramic!');
+    buf.writeln('Thank you for shopping with $shopTitle!');
 
     await Clipboard.setData(ClipboardData(text: buf.toString()));
     if (!context.mounted) return;

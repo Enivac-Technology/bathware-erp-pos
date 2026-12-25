@@ -392,8 +392,8 @@ class _ReportsScreenState extends State<ReportsScreen> {
         build: (context) => [
           pw.Text(
             all
-                ? 'Star Global Ceramic — All Reports'
-                : 'Star Global Ceramic — ${_reports[_selectedReport]}',
+                ? 'Enivac Bathware ERP — All Reports'
+                : 'Enivac Bathware ERP — ${_reports[_selectedReport]}',
             style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold),
           ),
           pw.SizedBox(height: 5),
@@ -457,7 +457,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
     try {
       final reportName = all ? 'all_reports' : _selectedReport;
       final savedPath = await FileSaver.instance.saveAs(
-        name: 'star_global_ceramic_$reportName',
+        name: 'enivac_bathware_erp_$reportName',
         bytes: bytes,
         fileExtension: extension,
         mimeType: mimeType,

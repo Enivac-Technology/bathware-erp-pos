@@ -128,7 +128,7 @@ void main() {
     final tempDir = await Directory.systemTemp.createTemp('erp_pin_auth_');
     final db = LocalDbService.atDirectory(tempDir);
     await db.init();
-    final store = ErpStore.withLocalDb(db);
+    final store = ErpStore.withLocalDb(db, automaticSync: false);
     try {
       await store.init();
       expect(
@@ -202,7 +202,7 @@ void main() {
     }
   });
 
-  testWidgets('LoginScreen Quick PIN on-screen number pad supports demo PINs 8899 & 7788', (tester) async {
+  testWidgets('LoginScreen Quick PIN on-screen number pad supports Admin & Cashier PINs', (tester) async {
     tester.view.physicalSize = const Size(1500, 1100);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -211,42 +211,74 @@ void main() {
     final store = ErpStore.inMemory();
     addTearDown(store.dispose);
 
+    await tester.runAsync(() async {
+      expect(
+        await store.loginLocally(
+          role: UserRole.admin,
+          email: 'admin@demo.com',
+          password: 'password123',
+          setup: true,
+        ),
+        isNull,
+      );
+      expect(
+        await store.updateStaffAccount(
+          uid: store.currentLocalUserId!,
+          name: 'Admin',
+          email: 'admin@demo.com',
+          newPin: '1234',
+        ),
+        isNull,
+      );
+      expect(
+        await store.createCashierAccount(
+          name: 'Cashier',
+          email: 'cashier@demo.com',
+          password: 'password123',
+          pin: '5678',
+        ),
+        isNull,
+      );
+      store.logout();
+    });
+
     await tester.pumpWidget(MaterialApp(home: LoginScreen(store: store)));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Quick PIN Login'));
-    await tester.pumpAndSettle();
-
-    // Tap 8899 on the number pad for Tax Demo Admin
     Future<void> tapPad(String digit) => tester.tap(
       find.descendant(
         of: find.byType(PinNumberPad),
         matching: find.text(digit),
       ),
     );
-    await tapPad('8');
-    await tapPad('8');
-    await tapPad('9');
-    await tapPad('9');
+    await tapPad('1');
+    await tapPad('2');
+    await tapPad('3');
+    await tapPad('4');
     await tester.pumpAndSettle();
 
     final submitBtn = find.text('Sign in to Admin Panel');
     await tester.ensureVisible(submitBtn);
     await tester.tap(submitBtn);
+    await tester.runAsync(() async {
+      for (var i = 0; i < 40 && !store.isAuthenticated; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      }
+    });
     await tester.pumpAndSettle();
 
     expect(store.isAuthenticated, isTrue);
-    expect(store.isTaxDemo, isTrue);
     expect(store.currentRole, UserRole.admin);
 
-    // Switch to Low Stock Cashier demo via PIN 7788
-    store.logout();
-    expect(
-      await store.loginWithPin(pin: '7788', expectedRole: UserRole.admin),
-      isNotNull,
-    );
-    expect(await store.loginWithPin(pin: '7788'), isNull);
-    expect(store.isReducedStockCashier, isTrue);
+    // Cashier PIN cannot enter Admin role, but signs into Cashier POS cleanly.
+    await tester.runAsync(() async {
+      store.logout();
+      expect(
+        await store.loginWithPin(pin: '5678', expectedRole: UserRole.admin),
+        isNotNull,
+      );
+      expect(await store.loginWithPin(pin: '5678'), isNull);
+    });
     expect(store.currentRole, UserRole.cashier);
     expect(tester.takeException(), isNull);
   });
@@ -255,7 +287,7 @@ void main() {
     final tempDir = await Directory.systemTemp.createTemp('erp_recovery_test_');
     final db = LocalDbService.atDirectory(tempDir);
     await db.init();
-    final store = ErpStore.withLocalDb(db);
+    final store = ErpStore.withLocalDb(db, automaticSync: false);
     try {
       await store.init();
       expect(
@@ -342,27 +374,51 @@ void main() {
     final store = ErpStore.inMemory();
     addTearDown(store.dispose);
 
-    await tester.pumpWidget(MaterialApp(home: LoginScreen(store: store)));
-    await tester.pumpAndSettle();
+    await tester.runAsync(() async {
+      expect(
+        await store.loginLocally(
+          role: UserRole.admin,
+          email: 'admin@demo.com',
+          password: 'password123',
+          setup: true,
+        ),
+        isNull,
+      );
+      expect(
+        await store.updateStaffAccount(
+          uid: store.currentLocalUserId!,
+          name: 'Admin',
+          email: 'admin@demo.com',
+          newPin: '1234',
+        ),
+        isNull,
+      );
+      store.logout();
+    });
 
-    await tester.tap(find.text('Quick PIN Login'));
+    await tester.pumpWidget(MaterialApp(home: LoginScreen(store: store)));
     await tester.pumpAndSettle();
 
     // Unfocus the text field to verify Numpad keys work even without focusing the field.
     FocusManager.instance.primaryFocus?.unfocus();
     await tester.pumpAndSettle();
 
-    await tester.sendKeyEvent(LogicalKeyboardKey.numpad8);
-    await tester.sendKeyEvent(LogicalKeyboardKey.numpad8);
-    await tester.sendKeyEvent(LogicalKeyboardKey.numpad9);
-    await tester.sendKeyEvent(LogicalKeyboardKey.numpad9);
+    await tester.sendKeyEvent(LogicalKeyboardKey.numpad1);
+    await tester.sendKeyEvent(LogicalKeyboardKey.numpad2);
+    await tester.sendKeyEvent(LogicalKeyboardKey.numpad3);
+    await tester.sendKeyEvent(LogicalKeyboardKey.numpad4);
     await tester.pumpAndSettle();
 
     await tester.sendKeyEvent(LogicalKeyboardKey.numpadEnter);
+    await tester.runAsync(() async {
+      for (var i = 0; i < 40 && !store.isAuthenticated; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      }
+    });
     await tester.pumpAndSettle();
 
     expect(store.isAuthenticated, isTrue);
-    expect(store.isTaxDemo, isTrue);
+    expect(store.currentRole, UserRole.admin);
     expect(tester.takeException(), isNull);
   });
 }

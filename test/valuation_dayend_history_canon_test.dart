@@ -58,7 +58,7 @@ void main() {
   });
 
   test(
-    'Stock valuation splits Total vs Tiles vs Bathware/Hardware and scales consistently in Tax Demo 8899',
+    'Stock valuation splits Total vs Tiles vs Bathware/Hardware accurately',
     () {
       final store = ErpStore.inMemory();
       addTearDown(store.dispose);
@@ -126,16 +126,6 @@ void main() {
       expect(store.tileStockPieces, 120);
       expect(store.otherStockPieces, 30);
       expect(store.unpricedTileCount, 1);
-
-      // Tax Demo Admin (PIN 8899) scales stock & valuation consistently (50%)
-      store.loginToTaxDemo();
-      expect(store.isTaxDemo, isTrue);
-      expect(store.tileStockPieces, 60);
-      expect(store.otherStockPieces, 15);
-      expect(store.tileStockRetailValue, 50000);
-      expect(store.otherStockRetailValue, 30000);
-      expect(store.inventoryRetailValue, 80000);
-      expect(store.inventoryCostValue, 53000);
     },
   );
 

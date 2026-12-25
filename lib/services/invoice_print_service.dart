@@ -456,7 +456,7 @@ class InvoicePrintService {
             pw.SizedBox(height: 4),
             pw.Center(
               child: pw.Text(
-                'powered by www.enivac.com  071-3892928',
+                'powered by www.enivac.com',
                 style: const pw.TextStyle(fontSize: 7.5, color: _ink),
               ),
             ),
@@ -829,7 +829,6 @@ class InvoicePrintService {
               child: pw.Column(
                 children: [
                   _text('powered by www.enivac.com'),
-                  _text('071-3892928'),
                 ],
               ),
             ),

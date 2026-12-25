@@ -196,7 +196,7 @@ class EBillShareService {
   }
 
   /// Generates and writes the customer's A5 e-Bill PDF directly into
-  /// `Downloads\StarGlobal_eBills\` (no blocking Save dialog) so it can be
+  /// `Downloads\Enivac_Bathware_eBills\` (no blocking Save dialog) so it can be
   /// attached immediately in WhatsApp or opened cleanly.
   static Future<String> exportEBillPdfFile(
     SaleBill bill,
@@ -213,7 +213,7 @@ class EBillShareService {
           Platform.environment['USERPROFILE'] ?? Platform.environment['HOME'];
       if (home != null && home.isNotEmpty) {
         final downloads = Directory(
-          '$home${Platform.pathSeparator}Downloads${Platform.pathSeparator}StarGlobal_eBills',
+          '$home${Platform.pathSeparator}Downloads${Platform.pathSeparator}Enivac_Bathware_eBills',
         );
         dir = downloads;
       } else {
@@ -224,7 +224,7 @@ class EBillShareService {
       await dir.create(recursive: true);
     }
     final filePath =
-        '${dir.path}${Platform.pathSeparator}StarGlobal_Invoice_$safeNo.pdf';
+        '${dir.path}${Platform.pathSeparator}Enivac_Invoice_$safeNo.pdf';
     final file = File(filePath);
     await file.writeAsBytes(pdfBytes, flush: true);
     return file.path;
@@ -392,7 +392,7 @@ class EBillShareService {
     final pdfBytes = await InvoicePrintService.buildPdf(bill, letterhead);
     final safeNo = bill.invoiceNo.replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '_');
     return FileSaver.instance.saveAs(
-      name: 'StarGlobal_Invoice_$safeNo',
+      name: 'Enivac_Invoice_$safeNo',
       bytes: pdfBytes,
       fileExtension: 'pdf',
       mimeType: MimeType.pdf,
