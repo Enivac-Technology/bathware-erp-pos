@@ -147,8 +147,6 @@ void main() {
         isNull,
       );
       expect(reopened.currentRole, UserRole.cashier);
-      expect(reopened.isTaxDemo, isFalse);
-      expect(reopened.isReducedStockCashier, isFalse);
       expect(
         await reopened.createCashierAccount(
           name: 'Blocked',

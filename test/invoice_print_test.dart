@@ -536,7 +536,6 @@ void main() {
       expect(content, contains('[(Customer)]'));
       expect(content, contains('[(Issued)]'));
       expect(content, contains('[(www.enivac.com)]'));
-      expect(content, contains('[(071-3892928)]'));
     },
   );
 
@@ -848,7 +847,7 @@ void main() {
           letterhead,
           targetDirectory: dir,
         );
-        expect(pdfPath, endsWith('StarGlobal_Invoice_INV123.pdf'));
+        expect(pdfPath, endsWith('Enivac_Invoice_INV123.pdf'));
         final bytes = await File(pdfPath).readAsBytes();
         expect(latin1.decode(bytes.take(5).toList()), '%PDF-');
         expect(pdfContents(bytes), contains('LastProductXYZ'));

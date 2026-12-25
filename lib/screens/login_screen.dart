@@ -79,8 +79,7 @@ class _LoginScreenState extends State<LoginScreen>
     super.dispose();
   }
 
-  bool get _canUsePinLogin =>
-      !widget.store.needsLocalSetup || widget.store.allowsDemoLogin;
+  bool get _canUsePinLogin => !widget.store.needsLocalSetup;
 
   Future<void> _handleLogin() async {
     if (!_formKey.currentState!.validate()) return;
@@ -99,24 +98,6 @@ class _LoginScreenState extends State<LoginScreen>
         _isSubmitting = false;
         _authError = error;
       });
-      return;
-    }
-
-    if (widget.store.allowsDemoLogin &&
-        _usernameCtrl.text.trim().toLowerCase() == 'maincashier@gmail.com') {
-      if (_passwordCtrl.text != 'cashier123') {
-        setState(() => _authError = 'Invalid cashier password.');
-        return;
-      }
-      widget.store.loginToLowStockCashier();
-      return;
-    }
-
-    // Local demonstration account; it never authenticates with Firebase.
-    if (widget.store.allowsDemoLogin &&
-        _usernameCtrl.text.trim().toLowerCase() == 'mainadmin@gmail.com' &&
-        _passwordCtrl.text == 'admin123') {
-      widget.store.loginToTaxDemo();
       return;
     }
 
@@ -595,7 +576,7 @@ class _LoginScreenState extends State<LoginScreen>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Official Star Global Ceramic Logo Showcase Plaque
+                // Brand Logo Showcase Plaque
                 Container(
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(
@@ -627,30 +608,36 @@ class _LoginScreenState extends State<LoginScreen>
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             const Text(
-                              'STAR GLOBAL',
+                              'ENIVAC BATHWARE',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 color: BrandColors.ink,
-                                fontSize: 18,
+                                fontSize: 16,
                                 fontWeight: FontWeight.w900,
-                                letterSpacing: 1.2,
+                                letterSpacing: 0.8,
                               ),
                             ),
                             const SizedBox(height: 2),
                             Row(
                               children: [
                                 Container(
-                                  width: 16,
+                                  width: 14,
                                   height: 2,
                                   color: BrandColors.primary,
                                 ),
                                 const SizedBox(width: 6),
-                                const Text(
-                                  'CERAMIC',
-                                  style: TextStyle(
-                                    color: BrandColors.primary,
-                                    fontSize: 11.5,
-                                    fontWeight: FontWeight.w800,
-                                    letterSpacing: 3.0,
+                                const Flexible(
+                                  child: Text(
+                                    'CERAMIC ERP',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: BrandColors.primary,
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w800,
+                                      letterSpacing: 1.8,
+                                    ),
                                   ),
                                 ),
                                 const SizedBox(width: 6),
@@ -692,7 +679,7 @@ class _LoginScreenState extends State<LoginScreen>
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  'Precision billing, tile box tracking, and inventory management crafted for Star Global Ceramic showrooms.',
+                  'Precision billing, tile box tracking, and inventory management crafted for ceramic & bathware showrooms.',
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.72),
                     fontSize: 13.5,
@@ -884,7 +871,7 @@ class _LoginScreenState extends State<LoginScreen>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text(
-                      'STAR GLOBAL CERAMIC',
+                      'ENIVAC BATHWARE ERP',
                       style: TextStyle(
                         color: Colors.white,
                         fontSize: 16.5,
@@ -1182,8 +1169,7 @@ class _LoginScreenState extends State<LoginScreen>
                 if (trimmed.isEmpty) {
                   return 'Please enter your email address';
                 }
-                if (trimmed.toLowerCase() != 'mainadmin@gmail.com' &&
-                    (!trimmed.contains('@') || !trimmed.contains('.'))) {
+                if (!trimmed.contains('@') || !trimmed.contains('.')) {
                   return 'Please enter a valid email address';
                 }
                 return null;
@@ -1247,9 +1233,7 @@ class _LoginScreenState extends State<LoginScreen>
                 if (value == null || value.isEmpty) {
                   return 'Please enter your password';
                 }
-                if (widget.store.needsLocalSetup &&
-                    !widget.store.allowsDemoLogin &&
-                    value.length < 6) {
+                if (widget.store.needsLocalSetup && value.length < 6) {
                   return 'Password must be at least 6 characters';
                 }
                 return null;
@@ -1451,9 +1435,7 @@ class _LoginScreenState extends State<LoginScreen>
     return InkWell(
       onTap:
           _isSubmitting ||
-              (widget.store.needsLocalSetup &&
-                  !widget.store.allowsDemoLogin &&
-                  role == UserRole.cashier)
+              (widget.store.needsLocalSetup && role == UserRole.cashier)
           ? null
           : () => setState(() => _selectedRole = role),
       borderRadius: BorderRadius.circular(14),

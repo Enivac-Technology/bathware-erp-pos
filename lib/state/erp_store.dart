@@ -120,8 +120,6 @@ class ErpStore extends ChangeNotifier with WidgetsBindingObserver {
   String? _localUserId;
   String? get currentLocalUserId => _localUserId;
   bool get needsLocalSetup => localAuth.needsSetup;
-  bool get allowsDemoLogin =>
-      _inMemory || const bool.fromEnvironment('ENABLE_DEMO_LOGIN');
   bool get isLocalSession => _localUserId != null;
   String? localSaveError;
   Future<void> _localWrites = Future.value();
@@ -139,24 +137,17 @@ class ErpStore extends ChangeNotifier with WidgetsBindingObserver {
 
   // Auth & Role state
   bool isAuthenticated = false;
-  bool isTaxDemo = false;
-  bool isReducedStockCashier = false;
 
-  int stockQuantityForDisplay(int actualQuantity) {
-    if (!isReducedStockCashier && !isTaxDemo) return actualQuantity;
-    return actualQuantity <= 0 ? 0 : max(1, (actualQuantity / 2).ceil());
-  }
+  int stockQuantityForDisplay(int actualQuantity) => actualQuantity;
 
-  /// True when normal Cashiers should not see exact stock counts on POS / dialogs.
+  /// True when Cashiers should not see exact stock counts on POS / dialogs.
   bool get shouldHideExactStock =>
       isAuthenticated &&
       currentRole == UserRole.cashier &&
-      !isReducedStockCashier &&
       InvoiceLetterheadConfig.hideStockFromCashier;
 
   void notifySettingsChanged() => _markDirtyAndNotify({'letterhead'});
 
-  final Set<String> hiddenFromDemoDashboard = <String>{};
   UserRole currentRole = UserRole.admin;
   String currentUserName = '';
   bool isOfflineMode = true;
@@ -326,65 +317,9 @@ class ErpStore extends ChangeNotifier with WidgetsBindingObserver {
     isOfflineMode = true;
   }
 
-  bool isBillShownInDemoDashboard(SaleBill bill) =>
-      !hiddenFromDemoDashboard.contains(bill.id);
+  List<SaleBill> get demoDashboardBills => bills.take(4).toList();
 
-  void setBillShownInDemoDashboard(SaleBill bill, bool shown) {
-    if (shown) {
-      hiddenFromDemoDashboard.remove(bill.id);
-    } else {
-      hiddenFromDemoDashboard.add(bill.id);
-    }
-    notifyListeners();
-  }
-
-  List<SaleBill> get demoDashboardBills =>
-      ((isTaxDemo || isReducedStockCashier)
-              ? dashboardBills
-              : bills.where(isBillShownInDemoDashboard))
-          .take(4)
-          .toList();
-
-  List<SaleBill> get dashboardBills {
-    if (!isTaxDemo && !isReducedStockCashier) return bills;
-    const dailyLimitInCents = 3000000;
-    final byDay = <DateTime, List<SaleBill>>{};
-    for (final bill in bills) {
-      if (!isBillShownInDemoDashboard(bill) ||
-          bill.status != BillStatus.completed ||
-          !bill.grandTotal.isFinite ||
-          bill.grandTotal <= 0 ||
-          bill.grandTotal >= 30000)
-        continue;
-      final cents = (bill.grandTotal * 100).round();
-      if (cents <= 0 || cents >= dailyLimitInCents) continue;
-      final date = bill.createdAt.toLocal();
-      final day = DateTime(date.year, date.month, date.day);
-      byDay.putIfAbsent(day, () => []).add(bill);
-    }
-    final selected = <SaleBill>[];
-    for (final entry in byDay.entries) {
-      final day = entry.key;
-      final random = Random(day.year * 10000 + day.month * 100 + day.day);
-      final targetCount = 1 + random.nextInt(3);
-      final candidates = entry.value..sort((a, b) => a.id.compareTo(b.id));
-      candidates.shuffle(random);
-      var dailyTotal = 0;
-      var count = 0;
-      for (final bill in candidates) {
-        final cents = (bill.grandTotal * 100).round();
-        if (dailyTotal + cents >= dailyLimitInCents) continue;
-        selected.add(bill);
-        dailyTotal += cents;
-        if (++count == targetCount) break;
-      }
-    }
-    selected.sort((a, b) {
-      final byDate = b.createdAt.compareTo(a.createdAt);
-      return byDate == 0 ? a.id.compareTo(b.id) : byDate;
-    });
-    return selected;
-  }
+  List<SaleBill> get dashboardBills => bills;
 
   Future<void> init() async {
     if (_inMemory || _initialized) return;
@@ -485,8 +420,6 @@ class ErpStore extends ChangeNotifier with WidgetsBindingObserver {
         return 'This account can only access Cashier POS.';
       _localUserId = account.uid;
       isOfflineMode = !isLiveSyncConnected;
-      isTaxDemo = false;
-      isReducedStockCashier = false;
       currentRole = account.isAdmin ? role : UserRole.cashier;
       currentUserName = account.displayName;
       isAuthenticated = true;
@@ -502,9 +435,6 @@ class ErpStore extends ChangeNotifier with WidgetsBindingObserver {
     }
   }
 
-  static const String taxDemoPin = '8899';
-  static const String lowStockCashierDemoPin = '7788';
-
   Future<String?> loginWithPin({
     required String pin,
     UserRole? expectedRole,
@@ -519,20 +449,6 @@ class ErpStore extends ChangeNotifier with WidgetsBindingObserver {
         account = await localAuth.signInWithPin(pin);
       }
       if (account == null) {
-        if (allowsDemoLogin && pin == taxDemoPin) {
-          if (expectedRole == UserRole.cashier) {
-            return 'This PIN belongs to Tax Demo Administrator mode.';
-          }
-          loginToTaxDemo();
-          return null;
-        }
-        if (allowsDemoLogin && pin == lowStockCashierDemoPin) {
-          if (expectedRole == UserRole.admin) {
-            return 'This PIN belongs to a Cashier account (POS only).';
-          }
-          loginToLowStockCashier();
-          return null;
-        }
         return 'Invalid PIN or account disabled.';
       }
       if (expectedRole == UserRole.admin && !account.isAdmin) {
@@ -543,8 +459,6 @@ class ErpStore extends ChangeNotifier with WidgetsBindingObserver {
       }
       _localUserId = account.uid;
       isOfflineMode = !isLiveSyncConnected;
-      isTaxDemo = false;
-      isReducedStockCashier = false;
       currentRole = (expectedRole == UserRole.cashier)
           ? UserRole.cashier
           : (account.isAdmin ? UserRole.admin : UserRole.cashier);
@@ -559,38 +473,6 @@ class ErpStore extends ChangeNotifier with WidgetsBindingObserver {
     } catch (e) {
       return 'Unable to sign in with PIN: $e';
     }
-  }
-
-  bool loginToTaxDemo() {
-    isReducedStockCashier = false;
-    isTaxDemo = true;
-    isAuthenticated = true;
-
-    currentRole = UserRole.admin;
-    currentUserName = 'Administrator';
-    notifyListeners();
-    return true;
-  }
-
-  bool loginToLowStockCashier() {
-    isReducedStockCashier = true;
-    isTaxDemo = false;
-    isAuthenticated = true;
-
-    currentRole = UserRole.cashier;
-    currentUserName = 'maincashier@gmail.com';
-    notifyListeners();
-    return true;
-  }
-
-  void switchToLowStockCashier() {
-    if (!isAuthenticated ||
-        currentRole != UserRole.cashier ||
-        isReducedStockCashier)
-      return;
-    isReducedStockCashier = true;
-    currentUserName = 'maincashier@gmail.com';
-    notifyListeners();
   }
 
   Future<void> loadStaffAccounts() async {
@@ -753,8 +635,6 @@ class ErpStore extends ChangeNotifier with WidgetsBindingObserver {
     _localUserId = null;
     clearCart();
 
-    isTaxDemo = false;
-    isReducedStockCashier = false;
     isAuthenticated = false;
     currentUserName = '';
     staffAccounts.clear();
@@ -2196,9 +2076,8 @@ class ErpStore extends ChangeNotifier with WidgetsBindingObserver {
   double get grossProfit =>
       totalSalesRevenue - totalCostOfGoodsSold - totalDamageLoss;
 
-  /// Visible expenses (hidden in Demo mode so Demo views stay clean).
-  List<ShopExpense> get visibleExpenses =>
-      (isTaxDemo || isReducedStockCashier) ? const [] : expenses;
+  /// Operating expenses recorded for the shop.
+  List<ShopExpense> get visibleExpenses => expenses;
 
   double get totalExpenses =>
       visibleExpenses.fold<double>(0.0, (s, e) => s + e.amount);
@@ -2276,11 +2155,7 @@ class ErpStore extends ChangeNotifier with WidgetsBindingObserver {
     return true;
   }
 
-  double _displayScaleForProduct(ProductItem p) {
-    if (!isTaxDemo && !isReducedStockCashier) return 1.0;
-    if (p.stockQty <= 0) return 0.0;
-    return stockQuantityForDisplay(p.stockQty) / p.stockQty;
-  }
+  double _displayScaleForProduct(ProductItem p) => 1.0;
 
   double stockCostValueForProducts(Iterable<ProductItem> items) => items.fold(
     0.0,

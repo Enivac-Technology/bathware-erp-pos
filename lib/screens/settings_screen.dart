@@ -411,7 +411,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       style: TextStyle(fontWeight: FontWeight.w600),
                     ),
                     subtitle: const Text(
-                      'When enabled, normal Cashier logins do not see exact remaining piece quantities on POS cards (Demo 7788 remains reduced). Syncs across terminals.',
+                      'When enabled, Cashier logins see In Stock / Out instead of exact piece quantities on POS cards. Syncs across terminals.',
                     ),
                     value: _hideStockFromCashier,
                     onChanged: _saving

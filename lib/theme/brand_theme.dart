@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../widgets/erp_button.dart';
 
-/// Star Global Ceramic — Centralized Brand Color System
-/// Derived directly from the Star Global Ceramic logo:
+/// Enivac Bathware ERP — Centralized Brand Color System
+/// Derived directly from the Bathware ERP palette:
 /// Architectural Jet Black, Ceramic Crimson Red, and Crisp Porcelain White.
 abstract final class BrandColors {
   // Primary Brand Crimson (Logo lower-right diamond & "CERAMIC" logotype)
@@ -14,7 +14,7 @@ abstract final class BrandColors {
   static const Color primaryTint = Color(0xFFFEE2E2);
   static const Color primaryBorder = Color(0xFFFECACA);
 
-  // Architectural Jet Black / Obsidian (Logo upper-left diamond & "STAR GLOBAL")
+  // Architectural Jet Black / Obsidian
   static const Color obsidian = Color(0xFF0E0E11);
   static const Color charcoal = Color(0xFF16161A);
   static const Color charcoalElevated = Color(0xFF1F1F25);
@@ -41,11 +41,11 @@ abstract final class BrandColors {
   static const Color dangerSoft = Color(0xFFFEF2F2);
 
   static const String logoAssetPath = 'assets/star_global_logo.jpg';
-  static const String brandName = 'Star Global Ceramic';
+  static const String brandName = 'Enivac Bathware ERP';
   static const String brandTagline = 'ERP & POS Management Suite';
 }
 
-/// Complete Material 3 ThemeData for Star Global Ceramic ERP.
+/// Complete Material 3 ThemeData for Enivac Bathware ERP.
 abstract final class BrandTheme {
   static ThemeData get lightTheme {
     final colorScheme = const ColorScheme.light(
@@ -202,7 +202,7 @@ abstract final class BrandTheme {
   }
 }
 
-/// Reusable Star Global Ceramic logo plaque rendered cleanly on white ceramic framing.
+/// Reusable brand logo plaque rendered cleanly on white ceramic framing.
 class StarGlobalLogo extends StatelessWidget {
   final double size;
   final double borderRadius;
